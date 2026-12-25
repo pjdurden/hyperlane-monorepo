@@ -119,6 +119,18 @@ function isCctpChain(chain: ChainName): chain is CctpChain {
   return CCTP_CHAINS.includes(chain as CctpChain);
 }
 
+// TEMPORARY: solanamainnet default ISM (3/4) lost quorum on 2026-12-25 with
+// Mitosis and Eclipse validators stalled. Route-level 2/2 of the remaining live
+// validators (AW + DSRV) until the default solanamainnet set is rotated.
+const SOLANA_ORIGIN_ISM: IsmConfig = {
+  type: IsmType.MESSAGE_ID_MULTISIG,
+  validators: [
+    '0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03', // Abacus Works
+    '0xd90ea26ff731d967c5ea660851f7d63cb04ab820', // DSRV
+  ],
+  threshold: 2,
+};
+
 function buildDefaultIsm(owner: string): IsmConfig {
   return {
     type: IsmType.FALLBACK_ROUTING,
@@ -135,6 +147,8 @@ function buildRemoteIsm(
   if (isCctpChain(local) && isCctpChain(remote)) {
     return CCTP_FAST_ROUTE_ADDRESSES[local];
   }
+
+  if (remote === 'solanamainnet') return SOLANA_ORIGIN_ISM;
 
   const fastpathIsm = FASTPATH_ISM_ADDRESSES[local as FastpathChain];
   if (fastpathIsm && FASTPATH_CHAINS.includes(remote as FastpathChain)) {
